@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doublewifi"
+version = "1.0.0"
+description = "Cross-platform (Linux & Windows) Multi-WAN speed combiner, multi-Wi-Fi manager, load-balancing SOCKS5/HTTP proxy, and turbo multi-interface downloader by Muheeb Bin Nadeem Khan."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Muheeb Bin Nadeem Khan", email = "muheeb.3743k@gmail.com" },
+]
+keywords = [
+  "doublewifi",
+  "multi-wan",
+  "wifi-combiner",
+  "combine-wifi-and-ethernet",
+  "load-balancer",
+  "socks5-proxy",
+  "channel-bonding",
+  "linux",
+  "windows",
+  "made-by-muheeb",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Web Environment",
+  "Intended Audience :: End Users/Desktop",
+  "Intended Audience :: System Administrators",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Internet :: Proxy Servers",
+  "Topic :: System :: Networking",
+]
+dependencies = []
+
+[project.optional-dependencies]
+perf = ["psutil>=5.9"]
+dev = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/Muheebbinnadeem/doublewifi"
+Repository = "https://github.com/Muheebbinnadeem/doublewifi"
+Issues = "https://github.com/Muheebbinnadeem/doublewifi/issues"
+
+[project.scripts]
+doublewifi = "doublewifi.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["doublewifi*"]
+
+[tool.setuptools.package-data]
+doublewifi = ["web/static/*"]

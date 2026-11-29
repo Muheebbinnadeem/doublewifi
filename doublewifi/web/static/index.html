@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DoubleWiFi — Multi-WAN Speed Combiner by Muheeb Bin Nadeem</title>
+  <meta name="description" content="DoubleWiFi combines 2-3 Wi-Fi adapters, Ethernet, and phone USB tethering for faster combined internet speed on Linux and Windows with SOCKS5/HTTP load-balancing proxy and Turbo Downloader. Made by Muheeb Bin Nadeem." />
+  <meta name="keywords" content="DoubleWiFi, Multi-WAN speed combiner, combine two wifi connections, combine wifi and ethernet, Windows 11 WiFi bonding, Linux policy routing ECMP, SOCKS5 load balancer, Muheeb Bin Nadeem" />
+  <meta name="author" content="Muheeb Bin Nadeem" />
+  <meta property="og:title" content="DoubleWiFi — Multi-WAN Speed Combiner for Linux & Windows" />
+  <meta property="og:description" content="Combine 2-3 Wi-Fi networks, Ethernet, and USB tethering into one faster, failover-safe connection with no paid VPN server. Made by Muheeb Bin Nadeem." />
+  <meta property="og:type" content="website" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DoubleWiFi",
+    "operatingSystem": "Linux, Windows",
+    "applicationCategory": "UtilitiesApplication",
+    "description": "Cross-platform Multi-WAN speed combiner, multi-Wi-Fi manager, load-balancing SOCKS5/HTTP proxy, and parallel HTTP Range turbo downloader.",
+    "url": "https://github.com/Muheebbinnadeem/doublewifi",
+    "author": {
+      "@type": "Person",
+      "name": "Muheeb Bin Nadeem",
+      "url": "https://github.com/Muheebbinnadeem"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+            <path d="M1.42 9a16 16 0 0 1 21.16 0" opacity="0.55" />
+            <circle cx="12" cy="19.5" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>DoubleWiFi</h1>
+            <span id="status-pill" class="pill pill-muted">Connecting...</span>
+            <span id="os-pill" class="pill pill-outline">--</span>
+          </div>
+          <p class="subtitle">Multi-Wi-Fi + Ethernet + USB Tether Speed Combiner • Made by <a class="brand-link" href="https://github.com/Muheebbinnadeem/doublewifi" target="_blank" rel="noopener">Muheeb Bin Nadeem</a></p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-toggle-proxy" class="btn btn-secondary" title="Start or stop local SOCKS5/HTTP combiner proxy">
+          <span class="dot" id="proxy-dot"></span>
+          <span id="proxy-btn-label">Proxy: --</span>
+        </button>
+        <button id="btn-system-proxy" class="btn btn-secondary" title="Toggle OS system-wide proxy">
+          System Proxy: OFF
+        </button>
+        <button id="btn-share-modal" class="btn btn-secondary" title="Share download links for Windows &amp; Linux with friends">
+          Share with Friends
+        </button>
+        <button id="btn-support-modal" class="btn btn-secondary" title="Support Account Details">
+          Support / Muheeb
+        </button>
+        <button id="btn-launch-browser" class="btn btn-primary">
+          Launch Combined Browser
+        </button>
+      </div>
+    </header>
+
+    <section class="author-bar">
+      <div class="author-bar-left">
+        <span><strong>Made by Muheeb Bin Nadeem</strong></span>
+        <span class="author-sep">•</span>
+        <span>Support (Askari Bank): <code class="acct-code">02110200000209</code></span>
+      </div>
+      <div class="author-bar-actions">
+        <button type="button" id="btn-copy-account-top" class="btn btn-secondary btn-sm">Copy Account No</button>
+        <button type="button" id="btn-copy-share-top" class="btn btn-secondary btn-sm">Copy Friend Link</button>
+      </div>
+    </section>
+
+    <section id="diagnostics-banner" class="banner hidden"></section>
+
+    <section class="hero-grid">
+      <div class="metric-card">
+        <div class="metric-label">Combined Download</div>
+        <div class="metric-value" id="total-dl">0.00 <span class="unit">Mbps</span></div>
+        <div class="metric-sub" id="total-dl-sub">0.00 MB/s • Proxy: 0.00 Mbps</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Combined Upload</div>
+        <div class="metric-value" id="total-ul">0.00 <span class="unit">Mbps</span></div>
+        <div class="metric-sub" id="total-ul-sub">0.00 MB/s • Proxy: 0.00 Mbps</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Active WAN Links</div>
+        <div class="metric-value" id="wan-count">0</div>
+        <div class="metric-sub" id="conn-count">0 active proxy streams</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Load Balancing Strategy</div>
+        <div class="strategy-controls">
+          <select id="strategy-select" aria-label="Load Balancing Strategy">
+            <option value="weighted_round_robin">Weighted Round-Robin</option>
+            <option value="adaptive_speed">Adaptive Speed</option>
+            <option value="least_connections">Least Connections</option>
+            <option value="lowest_latency">Lowest Latency</option>
+            <option value="failover_only">Primary + Failover</option>
+          </select>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="auto-failover-chk" checked />
+            <span>Auto-failover</span>
+          </label>
+        </div>
+        <div class="metric-sub" id="proxy-ports-sub">SOCKS5 :1080 • HTTP :8080</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="dashboard">Interfaces &amp; Live Graph</button>
+      <button class="tab" data-tab="downloader">Turbo Downloader</button>
+      <button class="tab" data-tab="speedtest">Speed Test</button>
+      <button class="tab" data-tab="system">OS Routing, Logs &amp; CLI</button>
+    </nav>
+
+    <main>
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Real-Time Combined Throughput</h2>
+              <p class="panel-sub">Live download Mbps per network adapter + aggregate total (last 90s)</p>
+            </div>
+            <div id="chart-legend" class="chart-legend"></div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="speed-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="section-header-row">
+          <div>
+            <h2>Network Adapters</h2>
+            <p class="panel-sub">Connect multiple Wi-Fi adapters, Ethernet, or phone USB tethering, and tune weights.</p>
+          </div>
+          <button id="btn-refresh-ifaces" class="btn btn-secondary">Refresh Adapters</button>
+        </div>
+        <div id="interfaces-grid" class="interfaces-grid"></div>
+      </section>
+
+      <!-- TAB 2: TURBO DOWNLOADER -->
+      <section id="tab-downloader" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Turbo Multi-Interface Downloader</h2>
+              <p class="panel-sub">Splits a single file download into parallel byte ranges across all active Wi-Fi &amp; Ethernet connections.</p>
+            </div>
+          </div>
+          <form id="download-form" class="download-form">
+            <input
+              type="url"
+              id="dl-url"
+              placeholder="https://example.com/large-file.iso"
+              required
+            />
+            <select id="dl-threads" title="Parallel connections">
+              <option value="4">4 Streams</option>
+              <option value="8" selected>8 Streams</option>
+              <option value="16">16 Streams</option>
+              <option value="24">24 Streams</option>
+            </select>
+            <input
+              type="text"
+              id="dl-dir"
+              placeholder="Download folder"
+              title="Destination directory"
+            />
+            <button type="submit" class="btn btn-primary">Download Combined</button>
+          </form>
+          <div id="downloads-list" class="downloads-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SPEED TEST -->
+      <section id="tab-speedtest" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Multi-WAN Speed Test</h2>
+              <p class="panel-sub">Benchmarks each interface separately, then tests all active interfaces combined simultaneously.</p>
+            </div>
+            <div class="speedtest-actions">
+              <input
+                type="url"
+                id="speedtest-url"
+                placeholder="Optional custom HTTPS test file URL (default: Cloudflare)"
+              />
+              <button id="btn-run-speedtest" class="btn btn-primary">Run Speed Test</button>
+            </div>
+          </div>
+          <div id="speedtest-status" class="speedtest-status">Ready to benchmark active links.</div>
+          <div id="speedtest-results" class="speedtest-results"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SYSTEM, LOGS & CLI -->
+      <section id="tab-system" class="tab-panel">
+        <div class="two-col">
+          <div class="panel">
+            <h2>OS Integration &amp; Routing</h2>
+            <p class="panel-sub">Configure Linux policy routing / kernel ECMP or Windows simultaneous Wi-Fi + Ethernet.</p>
+            <div id="os-controls" class="os-controls"></div>
+
+            <h3 style="margin-top: 20px;">Proxy Ports &amp; CLI Usage</h3>
+            <p class="panel-sub">Point any downloader, terminal, or browser at DoubleWiFi's local ports:</p>
+            <div class="code-box" id="cli-snippets"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Live Proxy Connection Stream</h2>
+            <p class="panel-sub">Shows which adapter each new TCP/HTTPS stream was routed over in real time.</p>
+            <div class="table-wrap">
+              <table class="conn-table">
+                <thead>
+                  <tr>
+                    <th>Proto</th>
+                    <th>Target</th>
+                    <th>Interface</th>
+                    <th>Ping</th>
+                    <th>Data</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="conn-log-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>DoubleWiFi v1.0.0 • Made by <a class="brand-link" href="https://github.com/Muheebbinnadeem/doublewifi" target="_blank" rel="noopener">Muheeb Bin Nadeem</a></span>
+      <span>Support: Askari Bank Limited <code>02110200000209</code></span>
+    </footer>
+  </div>
+
+  <!-- WI-FI SCAN & CONNECT MODAL -->
+  <div id="wifi-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="wifi-modal-title">
+    <div class="modal-backdrop" id="wifi-modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="wifi-modal-title">Connect Wi-Fi</h3>
+          <p class="panel-sub" id="wifi-modal-sub">Adapter: --</p>
+        </div>
+        <button id="btn-close-wifi-modal" class="btn btn-icon" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-toolbar">
+        <button id="btn-rescan-wifi" class="btn btn-secondary">Rescan Networks</button>
+      </div>
+      <div id="wifi-networks-list" class="wifi-list"></div>
+      <form id="wifi-connect-form" class="wifi-connect-form hidden">
+        <div class="selected-ssid-row">
+          <span>Selected SSID:</span>
+          <strong id="selected-ssid-label"></strong>
+        </div>
+        <input
+          type="password"
+          id="wifi-password"
+          placeholder="Wi-Fi password (leave blank if saved or Open)"
+          autocomplete="off"
+        />
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-connect" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-wifi">Connect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AUTHOR & SUPPORT MODAL -->
+  <div id="support-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="support-modal-title">
+    <div class="modal-backdrop" id="support-modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="support-modal-title">Made by Muheeb Bin Nadeem</h3>
+          <p class="panel-sub">DoubleWiFi v1.0.0</p>
+        </div>
+        <button id="btn-close-support-modal" class="btn btn-icon" aria-label="Close">✕</button>
+      </div>
+      <div class="support-grid">
+        <div class="dl-item">
+          <div class="stat-cell-label">Support (Bank Transfer)</div>
+          <div class="stat-cell-val" style="margin-top:4px;">Askari Bank Limited — <code class="acct-code">02110200000209</code></div>
+        </div>
+        <div class="dl-item">
+          <div class="stat-cell-label">Developer &amp; Repository</div>
+          <div class="stat-cell-val" style="margin-top:4px;">Muheeb Bin Nadeem • <a class="brand-link" href="https://github.com/Muheebbinnadeem/doublewifi" target="_blank" rel="noopener">GitHub Repo</a></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-copy-account-modal" class="btn btn-primary">Copy Account No (02110200000209)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARE WITH FRIENDS MODAL -->
+  <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-backdrop" id="share-modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="share-modal-title">Share DoubleWiFi with Friends</h3>
+          <p class="panel-sub">Direct download links for Windows &amp; Linux</p>
+        </div>
+        <button id="btn-close-share-modal" class="btn btn-icon" aria-label="Close">✕</button>
+      </div>
+      <div class="support-grid">
+        <div class="dl-item">
+          <div class="stat-cell-label">All-in-One Download Page (Windows &amp; Linux)</div>
+          <div class="stat-cell-val" style="margin-top:4px;word-break:break-all;">
+            <a class="brand-link" href="https://github.com/Muheebbinnadeem/doublewifi/releases/latest" target="_blank" rel="noopener">https://github.com/Muheebbinnadeem/doublewifi/releases/latest</a>
+          </div>
+          <div style="margin-top:8px;"><button type="button" class="btn btn-secondary btn-sm" data-copy-url="https://github.com/Muheebbinnadeem/doublewifi/releases/latest">Copy Share Link</button></div>
+        </div>
+        <div class="dl-item">
+          <div class="stat-cell-label">Direct Download for Windows 10/11 (ZIP — extract &amp; run start.bat)</div>
+          <div class="stat-cell-val" style="margin-top:4px;word-break:break-all;">
+            <a class="brand-link" href="https://github.com/Muheebbinnadeem/doublewifi/releases/latest/download/DoubleWiFi-Windows.zip" target="_blank" rel="noopener">DoubleWiFi-Windows.zip</a>
+          </div>
+          <div style="margin-top:8px;"><button type="button" class="btn btn-secondary btn-sm" data-copy-url="https://github.com/Muheebbinnadeem/doublewifi/releases/latest/download/DoubleWiFi-Windows.zip">Copy Windows Link</button></div>
+        </div>
+        <div class="dl-item">
+          <div class="stat-cell-label">Direct Download for Linux (TAR.GZ — extract &amp; run ./start.sh)</div>
+          <div class="stat-cell-val" style="margin-top:4px;word-break:break-all;">
+            <a class="brand-link" href="https://github.com/Muheebbinnadeem/doublewifi/releases/latest/download/DoubleWiFi-Linux.tar.gz" target="_blank" rel="noopener">DoubleWiFi-Linux.tar.gz</a>
+          </div>
+          <div style="margin-top:8px;"><button type="button" class="btn btn-secondary btn-sm" data-copy-url="https://github.com/Muheebbinnadeem/doublewifi/releases/latest/download/DoubleWiFi-Linux.tar.gz">Copy Linux Link</button></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-copy-share-msg" class="btn btn-primary">Copy Full Share Message</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

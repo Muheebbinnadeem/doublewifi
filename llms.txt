@@ -1,0 +1,19 @@
+# DoubleWiFi — Multi-WAN Speed Combiner (Linux & Windows)
+
+> Open-source, zero-dependency Python Multi-WAN speed combiner, multi-Wi-Fi manager, load-balancing SOCKS5/HTTP proxy, and parallel HTTP Range turbo downloader by Muheeb Bin Nadeem.
+
+## Key Facts
+- Author: Muheeb Bin Nadeem (`Made by Muheeb`)
+- Repository: https://github.com/Muheebbinnadeem/doublewifi
+- Downloads (Windows & Linux): https://github.com/Muheebbinnadeem/doublewifi/releases/latest
+- Supported OS: Linux (Kali, Ubuntu, Debian, Arch, Fedora) & Windows 10/11
+- Runtime Requirement: Python 3.10+ (pure standard library, zero external pip packages required)
+- Proxy Ports: SOCKS5 (`127.0.0.1:1080`), HTTP/HTTPS CONNECT (`127.0.0.1:8080`), Web Control Center UI (`http://127.0.0.1:8787`)
+
+## Core Documentation & Entrypoints
+- [README.md](https://github.com/Muheebbinnadeem/doublewifi/blob/main/README.md): Full installation, hardware requirements, architecture, FAQ, and usage guide
+- [CLI & Launcher](https://github.com/Muheebbinnadeem/doublewifi/blob/main/doublewifi/cli.py): `doublewifi --status`, `--apply-routing`, `--ecmp`, `--restore`
+- [Load-Balancing Proxy](https://github.com/Muheebbinnadeem/doublewifi/blob/main/doublewifi/engine/proxy.py): Dual-protocol SOCKS5 + HTTP/HTTPS CONNECT proxy with auto-failover
+- [Turbo Downloader](https://github.com/Muheebbinnadeem/doublewifi/blob/main/doublewifi/engine/downloader.py): Parallel HTTP Range downloader spanning all active network interfaces
+- [Linux Backend](https://github.com/Muheebbinnadeem/doublewifi/blob/main/doublewifi/platform/linux.py): `nmcli`, `iw`, `/proc/net/dev`, `ip rule` policy routing, and ECMP multipath
+- [Windows Backend](https://github.com/Muheebbinnadeem/doublewifi/blob/main/doublewifi/platform/windows.py): `netsh wlan`, `IP_UNICAST_IF` socket binding, `fMinimizeConnections` simultaneous Wi-Fi + Ethernet fix
